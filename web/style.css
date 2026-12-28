@@ -689,6 +689,178 @@ button {
   text-align: right;
 }
 
+/* ---------- 사용 안내 모달 (연결 전 필독) ---------- */
+
+/* 연결 전 필독 화면은 바깥을 눌러도 닫히지 않고, 더 진하게 가려서
+   '읽고 넘어가야 하는 화면'이라는 걸 분명히 합니다 */
+.modal-blocking {
+  background: rgba(21, 26, 33, 0.55);
+}
+
+#intro-open-btn {
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.intro-card {
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 32px);
+}
+
+.intro-body {
+  overflow-y: auto;
+  padding-right: 6px;
+  /* 끝까지 스크롤해야 확인 버튼이 켜지므로, 한 화면에 다 들어가지 않도록
+     최대 높이를 둡니다 */
+  max-height: min(58dvh, 440px);
+  -webkit-overflow-scrolling: touch;
+}
+
+.intro-body h3 {
+  font-size: 15px;
+  margin: 16px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.intro-body ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+.intro-body li { margin-bottom: 2px; }
+
+.intro-small {
+  font-size: 13px;
+  color: var(--text-dim);
+  line-height: 1.6;
+  margin: 8px 0 0;
+}
+
+.intro-chip {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--text);
+  color: #fff;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+/* 경고 / 준비 안내 박스 */
+.intro-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.intro-warn p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.intro-warn-tag {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--text-dim);
+  color: #fff;
+}
+.intro-warn-tag-info {
+  background: var(--accent);
+}
+.intro-warn-danger {
+  border-color: var(--danger);
+  background: #fdeaea;
+}
+.intro-warn-danger .intro-warn-tag {
+  background: var(--danger);
+}
+.intro-warn-danger p b {
+  color: var(--danger);
+}
+
+.intro-keys {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.intro-keys th,
+.intro-keys td {
+  border: 1px solid var(--border);
+  padding: 5px 9px;
+  text-align: left;
+}
+.intro-keys th {
+  background: var(--surface-2);
+  font-size: 12.5px;
+  color: var(--text-dim);
+}
+.intro-keys td:first-child {
+  text-align: center;
+  font-weight: 800;
+  width: 46px;
+}
+.intro-keys td:last-child {
+  color: var(--text-dim);
+  font-size: 13px;
+}
+.intro-stop { color: var(--danger); }
+
+.intro-end {
+  margin: 18px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+}
+
+.intro-actions {
+  align-items: center;
+  justify-content: space-between;
+}
+.intro-scroll-hint {
+  font-size: 13px;
+  color: var(--warn);
+  font-weight: 600;
+}
+.intro-scroll-hint.done {
+  color: var(--ok);
+}
+#intro-confirm {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+#intro-confirm:disabled {
+  background: var(--surface-3);
+  color: var(--text-dim);
+  cursor: default;
+}
+
+/* 안내를 아직 확인하지 않았을 때의 연결 바 */
+#connect-btn:disabled.locked,
+#rescan-btn:disabled.locked {
+  opacity: 0.45;
+}
+
 /* ==========================================================
    화면 회전 / 화면 크기 대응
    - 세로: 방향키 위, 속도 패널과 액션 버튼이 아래로 쌓이는 기본 레이아웃

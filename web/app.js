@@ -46,6 +46,63 @@ function showConfirm(message, onConfirm) {
   cancelBtn.addEventListener('click', handleCancel);
 }
 
+/*
+  사용 안내(필독) 모달 — 블루투스에 연결하기 전에 반드시 거쳐야 하는 관문.
+  안내 내용을 끝까지 스크롤해야 '확인했습니다'가 켜지고, 그 전에는 연결/재검색
+  버튼이 잠깁니다. 확인 여부를 저장하지 않으므로 앱을 새로 열 때마다 다시 보게
+  되는데, '다 쓴 뒤 건전지 1개 분리' 안내를 매번 보여주기 위한 것입니다.
+*/
+let introAcknowledged = false;
+const introListeners = new Set();
+
+function onIntroAcknowledged(fn) {
+  introListeners.add(fn);
+}
+
+function initIntro() {
+  const modal = document.getElementById('intro-modal');
+  const body = document.getElementById('intro-body');
+  const confirmBtn = document.getElementById('intro-confirm');
+  const hint = document.getElementById('intro-scroll-hint');
+  const openBtn = document.getElementById('intro-open-btn');
+
+  function unlockConfirm() {
+    confirmBtn.disabled = false;
+    hint.textContent = '다 읽었습니다 👍';
+    hint.classList.add('done');
+  }
+
+  // 스크롤이 바닥에 닿았는지 확인. 화면이 커서 스크롤이 아예 생기지 않는
+  // 경우에도(= 이미 전부 보이는 경우) 통과시킵니다.
+  function checkScrolledToEnd() {
+    if (confirmBtn.disabled === false) return;
+    const reachedEnd = body.scrollTop + body.clientHeight >= body.scrollHeight - 8;
+    if (reachedEnd) unlockConfirm();
+  }
+
+  function openIntro() {
+    modal.classList.add('open');
+    if (introAcknowledged) {
+      unlockConfirm(); // 이미 확인한 뒤 다시 열어본 경우엔 바로 닫을 수 있게
+    } else {
+      body.scrollTop = 0;
+      checkScrolledToEnd();
+    }
+  }
+
+  body.addEventListener('scroll', checkScrolledToEnd);
+  window.addEventListener('resize', checkScrolledToEnd);
+  checkScrolledToEnd(); // 처음 열렸을 때 한 번 (스크롤이 없는 큰 화면 대비)
+
+  confirmBtn.addEventListener('click', () => {
+    introAcknowledged = true;
+    modal.classList.remove('open');
+    introListeners.forEach((fn) => fn());
+  });
+
+  openBtn.addEventListener('click', openIntro);
+}
+
 function initConnectionBar() {
   const connectBtn = document.getElementById('connect-btn');
   const rescanBtn = document.getElementById('rescan-btn');
@@ -63,6 +120,12 @@ function initConnectionBar() {
   // 띄우는 것 자체가 "다시 검색"입니다. 그래서 새로고침 버튼도 결국 같은
   // requestDevice() 호출을 다시 트리거합니다.
   async function attemptConnect() {
+    // 안내를 아직 확인하지 않았다면 연결 대신 안내 화면을 다시 띄움
+    if (!introAcknowledged) {
+      document.getElementById('intro-open-btn').click();
+      return;
+    }
+
     try {
       await BLE.connect();
     } catch (err) {
@@ -81,8 +144,13 @@ function initConnectionBar() {
     }
   }
 
-  BLE.onStateChange((state) => {
-    statusText.textContent = STATE_LABEL[state] || state;
+  let currentState = BLE.getState();
+
+  function renderConnectionBar(state) {
+    // 안내를 아직 확인하지 않았으면 연결 버튼을 잠그고 그 이유를 상태 줄에 표시
+    const locked = !introAcknowledged && state === 'disconnected';
+
+    statusText.textContent = locked ? '사용 안내를 읽어 주세요' : (STATE_LABEL[state] || state);
     statusDot.className = `status-dot status-${state}`;
 
     if (state === 'connecting') {
@@ -92,14 +160,25 @@ function initConnectionBar() {
       connectBtn.disabled = false;
       connectBtn.textContent = '연결 해제';
     } else {
-      connectBtn.disabled = false;
+      connectBtn.disabled = locked;
       connectBtn.textContent = '연결하기';
     }
 
     // 새로고침(다시 검색)은 아직 연결되지 않은 상태에서만 의미가 있음
-    rescanBtn.disabled = state !== 'disconnected';
+    rescanBtn.disabled = state !== 'disconnected' || locked;
     rescanBtn.classList.toggle('spinning', state === 'connecting');
+
+    connectBtn.classList.toggle('locked', locked);
+    rescanBtn.classList.toggle('locked', locked);
+  }
+
+  BLE.onStateChange((state) => {
+    currentState = state;
+    renderConnectionBar(state);
   });
+
+  // 안내를 확인하는 순간 잠금을 풀어줌
+  onIntroAcknowledged(() => renderConnectionBar(currentState));
 
   connectBtn.addEventListener('click', () => {
     if (BLE.getState() === 'connected') {
@@ -163,6 +242,7 @@ function initTabs() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initIntro();
   initConnectionBar();
   initTabs();
   initCarTelemetry();
