@@ -25,6 +25,8 @@ function initTerminal() {
     const payload = newlineToggle.checked ? text + '\n' : text;
     try {
       await BLE.send(payload);
+      // 터미널로 직접 보낸 명령도 현재 속도/방향 표시에 반영
+      Car.noteSentCommand(text);
       appendLog('sent', text);
       inputEl.value = '';
     } catch (err) {

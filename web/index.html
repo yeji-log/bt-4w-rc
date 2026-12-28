@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <meta name="theme-color" content="#ffffff" />
   <title>블루투스 RC카 컨트롤러</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -22,30 +24,15 @@
 
     <!-- 탭 전환 -->
     <nav id="tab-bar">
-      <button class="tab-btn active" data-tab="terminal-tab" type="button">터미널</button>
-      <button class="tab-btn" data-tab="gamepad-tab" type="button">게임패드</button>
+      <button class="tab-btn active" data-tab="gamepad-tab" type="button">게임패드</button>
+      <button class="tab-btn" data-tab="terminal-tab" type="button">터미널</button>
     </nav>
 
     <main id="tab-content">
-      <!-- 터미널 탭 -->
-      <section id="terminal-tab" class="tab-panel active">
-        <div id="terminal-log" class="terminal-log"></div>
-        <div class="terminal-input-row">
-          <input id="terminal-input" type="text" placeholder="보낼 명령을 입력하세요 (예: F)" disabled />
-          <button id="terminal-send" type="button" disabled>전송</button>
-        </div>
-        <div class="terminal-options-row">
-          <label>
-            <input id="terminal-newline-toggle" type="checkbox" checked />
-            전송 시 개행(\n) 추가
-          </label>
-          <button id="terminal-clear" type="button">로그 지우기</button>
-        </div>
-      </section>
-
       <!-- 게임패드 탭 -->
-      <section id="gamepad-tab" class="tab-panel">
+      <section id="gamepad-tab" class="tab-panel active">
         <div class="gamepad-toolbar">
+          <span id="drive-mode-badge">탭 토글</span>
           <button id="gamepad-settings-btn" type="button" title="게임패드 설정" aria-label="게임패드 설정">⚙️</button>
         </div>
 
@@ -73,6 +60,25 @@
             </button>
           </div>
 
+          <!-- 현재 속도 표시 + 속도 직접 조절 -->
+          <div class="speed-panel">
+            <div class="speed-head">
+              <span class="speed-title">현재 속도</span>
+              <span class="speed-readout">
+                <span id="speed-value">--</span><span class="speed-max">/ 255</span>
+              </span>
+            </div>
+            <div class="speed-bar" role="presentation">
+              <div id="speed-bar-fill"></div>
+            </div>
+            <input id="speed-slider" type="range" min="100" max="255" step="5" value="200"
+                   aria-label="속도 조절" />
+            <div class="speed-foot">
+              <span>동작 <span id="direction-value">정지</span></span>
+              <span id="speed-source" class="estimated">예상값</span>
+            </div>
+          </div>
+
           <div class="action-pad">
             <button class="pad-btn pad-action" data-key="action1" type="button">
               <span class="pad-btn-icon">A</span>
@@ -86,16 +92,58 @@
         </div>
 
         <p class="gamepad-hint">
-          ⚙️ 을 누르면 버튼 값을 바꿀 수 있어요. 가로로 돌리면 더 편하게 조작할 수 있어요.
+          ⚙️ 에서 조작 방식과 버튼 값을 바꿀 수 있어요.
+          키보드를 연결했다면 방향키/WASD로 주행, 스페이스로 정지, +/- 로 속도를 조절합니다.
         </p>
+      </section>
+
+      <!-- 터미널 탭 -->
+      <section id="terminal-tab" class="tab-panel">
+        <div id="terminal-log" class="terminal-log"></div>
+        <div class="terminal-input-row">
+          <input id="terminal-input" type="text" placeholder="보낼 명령을 입력하세요 (예: F)" disabled />
+          <button id="terminal-send" type="button" disabled>전송</button>
+        </div>
+        <div class="terminal-options-row">
+          <label>
+            <input id="terminal-newline-toggle" type="checkbox" checked />
+            전송 시 개행(\n) 추가
+          </label>
+          <button id="terminal-clear" type="button">로그 지우기</button>
+        </div>
       </section>
     </main>
 
-    <!-- 게임패드 설정 패널: 버튼 값 목록 편집 + 기본값 초기화를 한 화면에서 -->
+    <!-- 게임패드 설정 패널: 조작 방식 + 버튼 값 목록 편집 + 기본값 초기화 -->
     <div id="gamepad-settings-modal" class="modal">
       <div class="modal-card">
         <h2>⚙️ 게임패드 설정</h2>
-        <div id="gamepad-settings-list" class="settings-list"></div>
+
+        <div class="settings-section">
+          <p class="settings-section-title">조작 방식</p>
+          <div class="mode-options">
+            <label class="mode-option">
+              <input type="radio" name="drive-mode" value="toggle" />
+              <span class="mode-option-text">
+                <span class="mode-option-name">탭 토글</span>
+                <span class="mode-option-desc">한 번 누르면 다른 방향이나 ■(정지)를 누를 때까지 계속 주행</span>
+              </span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="drive-mode" value="hold" />
+              <span class="mode-option-text">
+                <span class="mode-option-name">누르는 동안만</span>
+                <span class="mode-option-desc">손을 떼면 바로 정지 — 좁은 곳에서 더 안전해요</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <p class="settings-section-title">버튼 값</p>
+          <div id="gamepad-settings-list" class="settings-list"></div>
+        </div>
+
         <div class="modal-actions modal-actions-split">
           <button id="gamepad-settings-reset" type="button" class="btn-subtle">기본값으로 초기화</button>
           <button id="gamepad-settings-close" type="button">닫기</button>
@@ -122,6 +170,7 @@
 
   <script src="ble.js"></script>
   <script src="storage.js"></script>
+  <script src="car.js"></script>
   <script src="terminal.js"></script>
   <script src="gamepad.js"></script>
   <script src="app.js"></script>

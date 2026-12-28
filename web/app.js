@@ -112,6 +112,42 @@ function initConnectionBar() {
   rescanBtn.addEventListener('click', attemptConnect);
 }
 
+/*
+  펌웨어가 보내는 상태 회신("STATE:F,200")을 받아 현재 속도/방향에 반영.
+  BLE 알림은 20바이트 단위로 쪼개져 올 수 있으므로 개행을 만날 때까지 모았다가
+  한 줄씩 해석합니다. 회신을 보내지 않는 옛 펌웨어라면 아무 일도 일어나지 않고,
+  웹앱이 보낸 명령으로 계산한 예상값이 그대로 표시됩니다.
+*/
+function initCarTelemetry() {
+  let buffer = '';
+
+  BLE.onData((chunk) => {
+    buffer += chunk;
+
+    let newlineIndex = buffer.indexOf('\n');
+    while (newlineIndex !== -1) {
+      const line = buffer.slice(0, newlineIndex);
+      buffer = buffer.slice(newlineIndex + 1);
+      Car.applyReport(line);
+      newlineIndex = buffer.indexOf('\n');
+    }
+
+    // 개행 없이 긴 쓰레기 데이터가 계속 들어와 메모리가 늘어나지 않도록 제한
+    if (buffer.length > 256) buffer = buffer.slice(-64);
+  });
+
+  BLE.onStateChange((state) => {
+    if (state === 'connected') {
+      buffer = '';
+      // 연결 직후 현재 속도를 물어봄 — 새 펌웨어라면 STATE:... 로 답해줍니다
+      BLE.send('?\n').catch(() => {});
+    } else if (state === 'disconnected') {
+      buffer = '';
+      Car.reset();
+    }
+  });
+}
+
 function initTabs() {
   const tabButtons = document.querySelectorAll('.tab-btn');
   const tabPanels = document.querySelectorAll('.tab-panel');
@@ -129,6 +165,7 @@ function initTabs() {
 document.addEventListener('DOMContentLoaded', () => {
   initConnectionBar();
   initTabs();
+  initCarTelemetry();
   initTerminal();
   initGamepad();
 });
