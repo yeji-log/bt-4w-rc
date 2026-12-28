@@ -39,7 +39,6 @@
       <!-- 게임패드 탭 -->
       <section id="gamepad-tab" class="tab-panel active">
         <div class="gamepad-toolbar">
-          <span id="drive-mode-badge">탭 토글</span>
           <button id="gamepad-settings-btn" type="button" title="게임패드 설정" aria-label="게임패드 설정">⚙️</button>
         </div>
 
@@ -92,7 +91,7 @@
         </div>
 
         <p class="gamepad-hint">
-          ⚙️ 에서 조작 방식과 버튼 값을 바꿀 수 있어요.
+          한 번 누르면 계속 가고, 같은 방향을 다시 누르거나 ■ 를 누르면 멈춰요.
           키보드를 연결했다면 W·A·S·D로 주행, 스페이스로 정지,
           화살표 ↑ ↓ 로 속도를 올리고 내립니다.
         </p>
@@ -169,10 +168,7 @@
           </table>
           <p class="intro-highlight">
             한 번 누르면 <b>다른 방향이나 ■ 를 누를 때까지 계속</b> 움직입니다.
-            멈추려면 ■ 를 누르세요.
-          </p>
-          <p class="intro-small">
-            손을 뗄 때 바로 멈추게 하려면 ⚙️ → 조작 방식에서 ‘누르는 동안만’을 고르세요.
+            <b>손을 떼도 멈추지 않아요.</b>
           </p>
 
           <h3>3. 다 쓴 뒤에</h3>
@@ -192,30 +188,10 @@
       </div>
     </div>
 
-    <!-- 게임패드 설정 패널: 조작 방식 + 버튼 값 목록 편집 + 기본값 초기화 -->
+    <!-- 게임패드 설정 패널: 버튼 값 목록 편집 + 기본값 초기화 -->
     <div id="gamepad-settings-modal" class="modal">
       <div class="modal-card">
         <h2>⚙️ 게임패드 설정</h2>
-
-        <div class="settings-section">
-          <p class="settings-section-title">조작 방식</p>
-          <div class="mode-options">
-            <label class="mode-option">
-              <input type="radio" name="drive-mode" value="toggle" />
-              <span class="mode-option-text">
-                <span class="mode-option-name">탭 토글</span>
-                <span class="mode-option-desc">한 번 누르면 다른 방향이나 ■(정지)를 누를 때까지 계속 주행</span>
-              </span>
-            </label>
-            <label class="mode-option">
-              <input type="radio" name="drive-mode" value="hold" />
-              <span class="mode-option-text">
-                <span class="mode-option-name">누르는 동안만</span>
-                <span class="mode-option-desc">손을 떼면 바로 정지 — 좁은 곳에서 더 안전해요</span>
-              </span>
-            </label>
-          </div>
-        </div>
 
         <div class="settings-section">
           <p class="settings-section-title">버튼 값</p>

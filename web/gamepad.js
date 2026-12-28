@@ -1,9 +1,10 @@
 /*
   gamepad.js — 게임패드(버튼) 탭
-    · 방향/액션 버튼 조작 (탭 토글 / 누르는 동안만 두 가지 방식 지원)
-    · 외장 키보드 조작 (방향키·WASD / 스페이스 정지 / +,- 속도)
-    · 현재 속도 표시 + 슬라이더로 속도 직접 설정
-  버튼 값과 조작 방식은 ⚙️(환경설정) 패널에서 한 화면에서 수정합니다.
+    · 방향/액션 버튼 조작 — 탭 토글 한 가지 방식
+      (한 번 누르면 계속 가고, 같은 방향을 다시 누르거나 ■를 누르면 정지)
+    · 외장 키보드 조작 (W·A·S·D / 스페이스 정지 / 화살표 ↑↓ 속도)
+    · 현재 속도 표시
+  버튼 값은 ⚙️(환경설정) 패널에서 수정합니다.
 */
 
 const KEY_LABELS = {
@@ -14,11 +15,6 @@ const KEY_LABELS = {
   stop: '■ 정지',
   action1: 'A 액션',
   action2: 'B 액션',
-};
-
-const DRIVE_MODE_LABELS = {
-  toggle: '탭 토글',
-  hold: '누르는 동안만',
 };
 
 // 외장 키보드 → 패드 키 매핑 (갤럭시 탭 키보드 커버/블루투스 키보드용)
@@ -47,18 +43,15 @@ const KEYBOARD_MAP = {
 
 function initGamepad() {
   let mapping = loadMapping();
-  let settings = loadSettings();
 
   const tabEl = document.getElementById('gamepad-tab');
   const buttons = tabEl.querySelectorAll('.pad-btn');
 
-  const modeBadge = document.getElementById('drive-mode-badge');
   const settingsBtn = document.getElementById('gamepad-settings-btn');
   const settingsModal = document.getElementById('gamepad-settings-modal');
   const settingsList = document.getElementById('gamepad-settings-list');
   const settingsResetBtn = document.getElementById('gamepad-settings-reset');
   const settingsCloseBtn = document.getElementById('gamepad-settings-close');
-  const modeRadios = document.querySelectorAll('input[name="drive-mode"]');
 
   const speedValueEl = document.getElementById('speed-value');
   const speedBarFill = document.getElementById('speed-bar-fill');
@@ -66,8 +59,7 @@ function initGamepad() {
 
   const DIRECTION_KEYS = ['up', 'down', 'left', 'right'];
 
-  // 지금 눌려 있는(또는 켜져 있는) 방향 키. '누르는 동안만' 모드에서 손을 뗐을 때
-  // 정지 명령을 한 번만 보내기 위해서도 사용합니다.
+  // 지금 켜져 있는(계속 주행 중인) 방향 키
   let activeDirection = null;
   // 키보드로 누르고 있는 키들 — 여러 키를 동시에 눌렀다 뗄 때 꼬이지 않도록 추적
   const heldKeyboardKeys = new Set();
@@ -95,16 +87,9 @@ function initGamepad() {
     });
   }
 
-  function renderModeBadge() {
-    modeBadge.textContent = DRIVE_MODE_LABELS[settings.driveMode] || settings.driveMode;
-  }
-
   function renderSettingsList() {
     settingsList.querySelectorAll('input[data-key]').forEach((input) => {
       input.value = mapping[input.dataset.key];
-    });
-    modeRadios.forEach((radio) => {
-      radio.checked = radio.value === settings.driveMode;
     });
   }
 
@@ -151,30 +136,16 @@ function initGamepad() {
 
   /* ---------- 조작 ---------- */
 
-  // 방향 버튼을 누르기 시작했을 때
+  // 방향 버튼을 눌렀을 때 — 탭 토글 방식.
+  // 한 번 누르면 계속 그 방향으로 가고, 같은 방향을 다시 누르면 정지,
+  // 다른 방향을 누르면 그 방향으로 바뀝니다. 손을 떼는 것과는 무관합니다.
   function pressDirection(key) {
-    if (settings.driveMode === 'hold') {
-      // 누르는 동안만: 이미 같은 방향을 누르고 있으면 중복 전송하지 않음
-      if (activeDirection === key) return;
-      setEngaged(key);
-      sendCommand(mapping[key]);
-      return;
-    }
-
-    // 탭 토글: 켜져 있던 방향을 다시 누르면 정지, 다른 방향이면 그 방향으로 전환
     if (activeDirection === key) {
       stopDriving();
       return;
     }
     setEngaged(key);
     sendCommand(mapping[key]);
-  }
-
-  // 방향 버튼에서 손을 뗐을 때 ('누르는 동안만' 모드에서만 정지)
-  function releaseDirection(key) {
-    if (settings.driveMode !== 'hold') return;
-    if (activeDirection !== key) return;
-    stopDriving();
   }
 
   function stopDriving() {
@@ -197,11 +168,6 @@ function initGamepad() {
     } else {
       pressAction(key);
     }
-  }
-
-  function handlePressEnd(key) {
-    if (!isConnected()) return;
-    if (DIRECTION_KEYS.includes(key)) releaseDirection(key);
   }
 
   /* ---------- 속도 표시 (조절은 A/B 버튼과 PgUp/PgDn 키로) ---------- */
@@ -231,27 +197,13 @@ function initGamepad() {
   settingsResetBtn.addEventListener('click', () => {
     // 브라우저 기본 confirm()은 앱(특히 Bluefy 등)마다 버튼 라벨이 이상하게
     // 나오는 경우가 있어, 직접 만든 확인 모달을 사용
-    showConfirm('버튼 값과 조작 방식을 기본값으로 되돌릴까요?', () => {
+    showConfirm('버튼 값을 기본값으로 되돌릴까요?', () => {
       mapping = resetMapping();
-      settings = resetSettings();
       renderLabels();
-      renderModeBadge();
       renderSettingsList();
     });
   });
 
-  modeRadios.forEach((radio) => {
-    radio.addEventListener('change', () => {
-      if (!radio.checked) return;
-      settings.driveMode = radio.value;
-      saveSettings(settings);
-      renderModeBadge();
-
-      // 모드를 바꾸는 순간 달리고 있었다면 안전하게 멈추고 시작
-      if (activeDirection && isConnected()) stopDriving();
-      else setEngaged(null);
-    });
-  });
 
   /* ---------- 버튼 입력 (포인터 이벤트로 터치/마우스/펜 통합 처리) ---------- */
 
@@ -268,11 +220,12 @@ function initGamepad() {
       handlePressStart(key);
     });
 
+    // 탭 토글 방식이라 손을 떼는 것 자체는 아무 명령도 보내지 않습니다.
+    // 눌린 모양(.pressed)만 풀어 줍니다.
     const onPointerEnd = (e) => {
       if (!btn.classList.contains('pressed')) return;
       e.preventDefault();
       btn.classList.remove('pressed');
-      handlePressEnd(key);
     };
 
     btn.addEventListener('pointerup', onPointerEnd);
@@ -323,14 +276,12 @@ function initGamepad() {
 
     const btn = tabEl.querySelector(`.pad-btn[data-key="${key}"]`);
     if (btn) btn.classList.remove('pressed');
-    handlePressEnd(key);
   });
 
   // 탭 전환이나 화면 전환으로 keyup을 놓치는 경우 대비 — 눌린 상태를 정리
   window.addEventListener('blur', () => {
     heldKeyboardKeys.clear();
     buttons.forEach((btn) => btn.classList.remove('pressed'));
-    if (settings.driveMode === 'hold' && activeDirection && isConnected()) stopDriving();
   });
 
   /* ---------- 연결 상태 반영 ---------- */
@@ -346,7 +297,6 @@ function initGamepad() {
 
   buildSettingsList();
   renderLabels();
-  renderModeBadge();
   renderSettingsList();
   initSpeedPanel();
 }

@@ -321,8 +321,7 @@ button {
 .gamepad-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-end;
   margin-bottom: 10px;
   flex-shrink: 0;
 }
@@ -336,20 +335,6 @@ button {
   line-height: 1;
   cursor: pointer;
   flex-shrink: 0;
-}
-
-/* 현재 조작 모드(탭 토글 / 누르는 동안) 표시 배지 */
-#drive-mode-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--accent-weak);
-  color: var(--accent);
-  border: 1px solid #c3def9;
-  font-size: 13px;
-  font-weight: 700;
 }
 
 .gamepad-layout {
@@ -617,47 +602,6 @@ button {
   font-weight: 700;
   color: var(--text-dim);
   margin: 0 0 8px;
-}
-
-/* 조작 모드 선택 (탭 토글 / 누르는 동안) */
-.mode-options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.mode-option {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  cursor: pointer;
-}
-.mode-option:has(input:checked) {
-  border-color: var(--accent);
-  background: var(--accent-weak);
-}
-.mode-option input[type="radio"] {
-  width: 20px;
-  height: 20px;
-  margin: 1px 0 0;
-  accent-color: var(--accent);
-  flex-shrink: 0;
-}
-.mode-option-text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.mode-option-name {
-  font-size: 15px;
-  font-weight: 700;
-}
-.mode-option-desc {
-  font-size: 13px;
-  color: var(--text-dim);
-  line-height: 1.45;
 }
 
 .settings-list {

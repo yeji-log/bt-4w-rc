@@ -49,12 +49,16 @@ function showConfirm(message, onConfirm) {
 /*
   사용 안내(필독) 모달 — 블루투스에 연결하기 전에 반드시 거쳐야 하는 관문.
   안내 내용을 끝까지 스크롤해야 '확인했습니다'가 켜지고, 그 전에는 연결/재검색
-  버튼이 잠깁니다. 확인 여부를 저장하지 않으므로 앱을 새로 열 때마다 다시 보게
-  되는데, '다 쓴 뒤 건전지 1개 분리' 안내를 매번 보여주기 위한 것입니다.
+  버튼이 잠깁니다.
+
+  확인 여부를 저장하지 않을 뿐 아니라, 연결이 끊길 때마다 다시 잠급니다.
+  한 모둠이 끝내고 연결을 끊으면 안내 화면이 저절로 다시 떠서, 다음 모둠
+  학생들도 '다 쓴 뒤 건전지 1개 분리' 같은 안내를 처음부터 보게 됩니다.
 */
 let introAcknowledged = false;
 const introListeners = new Set();
 
+// 안내 확인 상태가 바뀔 때(확인했을 때 / 다시 잠겼을 때) 알림 받기
 function onIntroAcknowledged(fn) {
   introListeners.add(fn);
 }
@@ -70,6 +74,12 @@ function initIntro() {
     confirmBtn.disabled = false;
     hint.textContent = '다 읽었습니다 👍';
     hint.classList.add('done');
+  }
+
+  function lockConfirm() {
+    confirmBtn.disabled = true;
+    hint.textContent = '↓ 끝까지 읽어 주세요';
+    hint.classList.remove('done');
   }
 
   // 스크롤이 바닥에 닿았는지 확인. 화면이 커서 스크롤이 아예 생기지 않는
@@ -90,6 +100,19 @@ function initIntro() {
     }
   }
 
+  // 다음 모둠을 위해 처음 상태로 되돌리고 안내를 다시 띄움
+  function rearmIntro() {
+    introAcknowledged = false;
+    // 창을 먼저 열어야 합니다. 닫혀 있는(화면에 없는) 요소는 scrollTop이
+    // 먹지 않아서, 앞 모둠이 끝까지 내려둔 위치가 그대로 남고 확인 버튼이
+    // 바로 풀려 버립니다.
+    modal.classList.add('open');
+    lockConfirm();
+    body.scrollTop = 0;
+    checkScrolledToEnd(); // 큰 화면이라 스크롤이 없으면 바로 통과
+    introListeners.forEach((fn) => fn()); // 연결 버튼 다시 잠그기
+  }
+
   body.addEventListener('scroll', checkScrolledToEnd);
   window.addEventListener('resize', checkScrolledToEnd);
   checkScrolledToEnd(); // 처음 열렸을 때 한 번 (스크롤이 없는 큰 화면 대비)
@@ -101,6 +124,18 @@ function initIntro() {
   });
 
   openBtn.addEventListener('click', openIntro);
+
+  // 연결됐다가 끊어지면(모둠 교대, 차 전원 꺼짐 등) 안내를 다시 읽게 함.
+  // 앱을 막 열었을 때의 'disconnected'에는 반응하지 않도록 이전 상태를 기억합니다.
+  let hadConnected = false;
+  BLE.onStateChange((state) => {
+    if (state === 'connected') {
+      hadConnected = true;
+    } else if (state === 'disconnected' && hadConnected) {
+      hadConnected = false;
+      rearmIntro();
+    }
+  });
 }
 
 function initConnectionBar() {
