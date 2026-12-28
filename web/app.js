@@ -274,10 +274,11 @@ function initWakeLock() {
   let sentinel = null;
 
   async function acquire() {
-    if (sentinel) return;
+    // 화면이 가려져 있으면 요청이 거부되므로 보일 때만 시도
+    if (sentinel || document.visibilityState !== 'visible') return;
     try {
       sentinel = await navigator.wakeLock.request('screen');
-      // 화면이 가려지면 브라우저가 자동으로 해제하므로 상태를 비워둠
+      // 다른 앱으로 가면 브라우저가 자동으로 해제하므로 상태를 비워둠
       sentinel.addEventListener('release', () => {
         sentinel = null;
       });
@@ -287,21 +288,14 @@ function initWakeLock() {
     }
   }
 
-  function release() {
-    if (!sentinel) return;
-    const current = sentinel;
-    sentinel = null;
-    current.release().catch(() => {});
-  }
-
-  BLE.onStateChange((state) => {
-    if (state === 'connected') acquire();
-    else release();
-  });
+  // 연결 중일 때만이 아니라 앱이 열려 있는 내내 화면을 켜 둡니다.
+  // 교실에서는 안내를 읽는 동안이나 모둠이 교대하는 사이에도 화면이
+  // 꺼지면 번거롭기 때문입니다.
+  acquire();
 
   // 다른 앱에 갔다가 돌아오면 자동 해제된 상태이므로 다시 요청
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && BLE.getState() === 'connected') acquire();
+    if (document.visibilityState === 'visible') acquire();
   });
 }
 
