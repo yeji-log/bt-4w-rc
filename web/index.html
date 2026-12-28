@@ -7,6 +7,10 @@
   <meta name="theme-color" content="#ffffff" />
   <title>블루투스 RC카 컨트롤러</title>
   <link rel="stylesheet" href="style.css" />
+  <!-- PWA: 홈 화면에 설치하면 주소창 없는 전체화면 + 가로 고정으로 열립니다 -->
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/favicon-64.png" sizes="64x64" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 </head>
 <body>
   <div id="app">
@@ -17,6 +21,8 @@
         <span id="status-text">연결 안 됨</span>
       </div>
       <div id="connection-actions">
+        <!-- 설치 가능할 때만 나타남. 설치하고 나면 사라집니다. -->
+        <button id="install-btn" type="button" hidden>⬇ 앱 설치</button>
         <button id="intro-open-btn" type="button" title="사용 안내 다시 보기">📖 사용 안내</button>
         <button id="rescan-btn" type="button" title="장치 다시 검색" aria-label="장치 다시 검색">⟳</button>
         <button id="connect-btn" type="button">연결하기</button>
@@ -145,7 +151,8 @@
             <li>왼쪽 위가 초록색 <b>‘연결됨’</b>으로 바뀌면 준비 끝입니다.</li>
           </ol>
           <p class="intro-small">
-            이 화면이 닫혔을 때는 브라우저 앱(Chrome)을 열고 주소창에
+            이 화면이 닫혔을 때는 홈 화면의 🚗 RC카 아이콘을 누르세요.
+            아이콘이 없으면 브라우저 앱(Chrome) 주소창에
             <b>yeji-log.github.io/bt-4w-rc</b> 를 입력하면 다시 들어올 수 있습니다.
           </p>
 

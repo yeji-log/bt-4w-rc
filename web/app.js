@@ -227,6 +227,88 @@ function initCarTelemetry() {
   });
 }
 
+/*
+  화면 자동 꺼짐 방지 (Screen Wake Lock)
+  블루투스가 연결되어 있는 동안에는 화면이 저절로 어두워지거나 꺼지지 않게 합니다.
+  (전원 버튼으로 직접 끄는 것은 웹에서 막을 수 없습니다 — 그건 안드로이드 '앱 고정'
+  기능을 쓰세요.) 지원하지 않는 브라우저나 절전 모드에서는 조용히 넘어갑니다.
+*/
+function initWakeLock() {
+  if (!('wakeLock' in navigator)) return;
+
+  let sentinel = null;
+
+  async function acquire() {
+    if (sentinel) return;
+    try {
+      sentinel = await navigator.wakeLock.request('screen');
+      // 화면이 가려지면 브라우저가 자동으로 해제하므로 상태를 비워둠
+      sentinel.addEventListener('release', () => {
+        sentinel = null;
+      });
+    } catch (err) {
+      // 절전 모드 등으로 거부될 수 있음 — 조종에는 지장이 없으므로 무시
+      sentinel = null;
+    }
+  }
+
+  function release() {
+    if (!sentinel) return;
+    const current = sentinel;
+    sentinel = null;
+    current.release().catch(() => {});
+  }
+
+  BLE.onStateChange((state) => {
+    if (state === 'connected') acquire();
+    else release();
+  });
+
+  // 다른 앱에 갔다가 돌아오면 자동 해제된 상태이므로 다시 요청
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && BLE.getState() === 'connected') acquire();
+  });
+}
+
+/*
+  홈 화면에 설치(PWA). 설치 가능한 상태일 때만 연결 바에 '앱 설치' 버튼이 나타납니다.
+  Chrome 메뉴의 '앱 설치'와 같은 동작이며, 설치하면 주소창 없는 전체화면 + 가로 고정으로 열립니다.
+*/
+function initInstallPrompt() {
+  const installBtn = document.getElementById('install-btn');
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); // 브라우저 기본 배너 대신 우리 버튼으로 안내
+    deferredPrompt = e;
+    installBtn.hidden = false;
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    installBtn.hidden = true;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    installBtn.hidden = true;
+    showToast('홈 화면에 설치했습니다. 이제 아이콘으로 열면 돼요.');
+  });
+}
+
+// 오프라인에서도 열리도록 서비스워커 등록 (실패해도 앱 동작에는 영향 없음)
+function initServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => {
+      console.warn('서비스워커 등록에 실패했습니다. 오프라인 기능만 빠집니다.', err);
+    });
+  });
+}
+
 function initTabs() {
   const tabButtons = document.querySelectorAll('.tab-btn');
   const tabPanels = document.querySelectorAll('.tab-panel');
@@ -248,4 +330,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initCarTelemetry();
   initTerminal();
   initGamepad();
+  initWakeLock();
+  initInstallPrompt();
+  initServiceWorker();
 });

@@ -697,7 +697,8 @@ button {
   background: rgba(21, 26, 33, 0.55);
 }
 
-#intro-open-btn {
+#intro-open-btn,
+#install-btn {
   min-height: 48px;
   padding: 0 14px;
   border-radius: 10px;
@@ -709,6 +710,14 @@ button {
   cursor: pointer;
   white-space: nowrap;
 }
+
+/* 설치 버튼은 설치 가능할 때만 보이므로 살짝 눈에 띄게 */
+#install-btn {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-weak);
+}
+#install-btn[hidden] { display: none; }
 
 .intro-card {
   max-width: 620px;
