@@ -22,21 +22,23 @@ const DRIVE_MODE_LABELS = {
 };
 
 // 외장 키보드 → 패드 키 매핑 (갤럭시 탭 키보드 커버/블루투스 키보드용)
+//   주행은 W / A / S / D, 속도는 화살표 위·아래로 역할을 나눴습니다.
+//   (화살표 좌우는 쓰지 않습니다 — 주행은 WASD 한 곳으로 모음)
 const KEYBOARD_MAP = {
-  ArrowUp: 'up',
-  ArrowDown: 'down',
-  ArrowLeft: 'left',
-  ArrowRight: 'right',
+  // 주행 — WASD
   KeyW: 'up',
   KeyS: 'down',
   KeyA: 'left',
   KeyD: 'right',
+  // 정지
   Space: 'stop',
   Enter: 'stop',
-  // 속도 올리기 / 내리기 — PgUp, PgDn (키보드 커버의 Fn 조합 포함)
+  // 속도 올리기 / 내리기 — 화살표 위·아래
+  ArrowUp: 'action1',
+  ArrowDown: 'action2',
+  // 보조: PgUp/PgDn 과 +, - 키도 속도 조절로 같이 받아둠
   PageUp: 'action1',
   PageDown: 'action2',
-  // 보조: 숫자패드와 본체의 +, - 키도 같이 받아둠
   NumpadAdd: 'action1',
   Equal: 'action1',
   NumpadSubtract: 'action2',
