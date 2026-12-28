@@ -42,9 +42,16 @@ html, body {
   overscroll-behavior: none;
 }
 
-/* 밝은 테마로 고정 — 안드로이드 다크모드가 켜져 있어도 색이 반전되지 않도록 */
+/* 밝은 테마로 고정.
+   'only light'는 단순한 선호 표시가 아니라, 브라우저가 페이지 색을 강제로
+   어둡게 바꾸는 기능(안드로이드 Chrome의 '어두운 테마'/Auto Dark Mode,
+   삼성 인터넷의 야간 모드 등)을 끄라는 뜻입니다. 'light'만 적으면 일부
+   버전에서 여전히 강제로 반전되기 때문에 'only light'를 사용합니다. */
 html {
-  color-scheme: light;
+  color-scheme: only light;
+}
+html, body, #app {
+  forced-color-adjust: none; /* 고대비(강제 색상) 모드에서도 디자인 색 유지 */
 }
 
 /* 패드/태블릿 우선: 네이티브 앱처럼 느껴지도록 터치 상호작용 다듬기 */
@@ -436,10 +443,16 @@ button {
 }
 .pad-btn.engaged .pad-btn-value { color: rgba(255, 255, 255, 0.85); }
 
+/* 연결 전에는 조작이 안 된다는 표시로 살짝 흐리게 하되, 화면이 어두워 보이지
+   않도록 흰 배경은 유지하고 글자/테두리만 연하게 합니다 */
 #gamepad-tab.disabled .pad-btn,
 #gamepad-tab.disabled .speed-panel {
-  opacity: 0.45;
+  opacity: 0.72;
   pointer-events: none;
+}
+#gamepad-tab.disabled .pad-stop {
+  background: #eab3b3;
+  border-color: #eab3b3;
 }
 
 .gamepad-hint {
@@ -450,26 +463,25 @@ button {
   flex-shrink: 0;
 }
 
-/* ---------- 속도/상태 패널 ---------- */
+/* ---------- 현재 속도 표시 패널 (읽기 전용) ----------
+   속도 조절은 A/B 버튼과 키보드 PgUp/PgDn 으로 하고, 이 패널은 지금 속도가
+   얼마인지 보여주기만 합니다. 가로 모드에서 D-pad와 액션 버튼 사이 가운데에
+   놓여 주행 중에도 눈에 바로 들어오도록 크게 표시합니다. */
 .speed-panel {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  padding: 16px 18px;
+  padding: 18px 22px;
   width: 100%;
-  max-width: 340px;
+  max-width: 300px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
 }
 
-.speed-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
 .speed-title {
   font-size: 13px;
   font-weight: 700;
@@ -479,22 +491,24 @@ button {
 .speed-readout {
   display: flex;
   align-items: baseline;
-  gap: 3px;
+  justify-content: center;
+  gap: 4px;
 }
 #speed-value {
-  font-size: 30px;
+  font-size: 52px;
   font-weight: 800;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 .speed-max {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--text-dim);
   font-weight: 600;
 }
 
 .speed-bar {
-  height: 10px;
+  width: 100%;
+  height: 12px;
   border-radius: 999px;
   background: var(--surface-3);
   overflow: hidden;
@@ -507,24 +521,9 @@ button {
   transition: width 0.18s ease;
 }
 
-#speed-slider {
-  width: 100%;
-  height: 36px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.speed-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--text-dim);
-}
-#direction-value {
-  font-weight: 700;
-  color: var(--text);
+#speed-source {
+  font-size: 12px;
+  font-weight: 600;
 }
 #speed-source.estimated { color: var(--warn); }
 #speed-source.reported { color: var(--ok); }
@@ -709,7 +708,7 @@ button {
   }
 
   .speed-panel {
-    max-width: 380px;
+    max-width: 300px;
   }
 }
 
@@ -731,8 +730,8 @@ button {
   .pad-btn { font-size: 30px; border-radius: 22px; }
   .action-pad .pad-btn { font-size: 24px; }
   .pad-btn-value { font-size: 13px; }
-  .speed-panel { max-width: 420px; padding: 20px 22px; }
-  #speed-value { font-size: 38px; }
+  .speed-panel { max-width: 320px; padding: 22px 24px; }
+  #speed-value { font-size: 60px; }
   .gamepad-layout { gap: 28px; }
   .gamepad-hint { font-size: 14px; }
   .terminal-log { font-size: 15px; }
@@ -750,8 +749,8 @@ button {
   .pad-btn { font-size: 32px; border-radius: 22px; }
   .action-pad .pad-btn { font-size: 26px; }
   .pad-btn-value { font-size: 13px; }
-  .speed-panel { max-width: 420px; padding: 20px 22px; }
-  #speed-value { font-size: 38px; }
+  .speed-panel { max-width: 340px; padding: 24px 26px; }
+  #speed-value { font-size: 68px; }
   .gamepad-hint { font-size: 14px; }
   .terminal-log { font-size: 15px; }
 }
@@ -764,8 +763,8 @@ button {
   }
 
   .gamepad-layout { padding: 0 4vw; gap: 32px; }
-  .speed-panel { max-width: 460px; }
-  #speed-value { font-size: 44px; }
+  .speed-panel { max-width: 380px; }
+  #speed-value { font-size: 80px; }
 }
 
 /* 아주 좁은 세로 화면(작은 스마트폰)에서 D-pad가 화면을 넘지 않도록 축소 */
@@ -785,9 +784,8 @@ button {
     --action-size: 62px;
   }
 
-  .speed-panel { padding: 12px 14px; gap: 8px; }
-  #speed-value { font-size: 24px; }
-  #speed-slider { height: 28px; }
+  .speed-panel { padding: 12px 14px; gap: 6px; max-width: 200px; }
+  #speed-value { font-size: 34px; }
   .gamepad-hint { display: none; }
 }
 

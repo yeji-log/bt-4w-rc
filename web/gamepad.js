@@ -33,14 +33,15 @@ const KEYBOARD_MAP = {
   KeyD: 'right',
   Space: 'stop',
   Enter: 'stop',
+  // 속도 올리기 / 내리기 — PgUp, PgDn (키보드 커버의 Fn 조합 포함)
+  PageUp: 'action1',
+  PageDown: 'action2',
+  // 보조: 숫자패드와 본체의 +, - 키도 같이 받아둠
   NumpadAdd: 'action1',
   Equal: 'action1',
   NumpadSubtract: 'action2',
   Minus: 'action2',
 };
-
-// 슬라이더를 끌 때 BLE로 너무 자주 쓰지 않도록 하는 최소 간격(ms)
-const SPEED_SEND_INTERVAL = 150;
 
 function initGamepad() {
   let mapping = loadMapping();
@@ -59,9 +60,7 @@ function initGamepad() {
 
   const speedValueEl = document.getElementById('speed-value');
   const speedBarFill = document.getElementById('speed-bar-fill');
-  const speedSlider = document.getElementById('speed-slider');
   const speedSourceEl = document.getElementById('speed-source');
-  const directionValueEl = document.getElementById('direction-value');
 
   const DIRECTION_KEYS = ['up', 'down', 'left', 'right'];
 
@@ -76,9 +75,6 @@ function initGamepad() {
   // 전송한 명령은 Car에도 알려서(회신 없는 옛 펌웨어용 예상값 계산) 화면을 갱신
   function sendCommand(value) {
     if (!value) return;
-    // U/D 등 다른 명령으로 속도가 바뀌면, 슬라이더의 '같은 값 중복 전송 방지'를
-    // 풀어줘야 같은 숫자로 되돌릴 때도 명령이 제대로 나갑니다
-    if (!/^V\d+$/i.test(String(value).trim())) lastSpeedSent = null;
     Car.noteSentCommand(value);
     BLE.send(value + '\n').catch(() => {});
   }
@@ -206,64 +202,18 @@ function initGamepad() {
     if (DIRECTION_KEYS.includes(key)) releaseDirection(key);
   }
 
-  /* ---------- 속도 패널 ---------- */
-
-  let sliderDragging = false;
-  let lastSpeedSentAt = 0;
-  let lastSpeedSent = null;
-  let pendingSpeedTimer = null;
+  /* ---------- 속도 표시 (조절은 A/B 버튼과 PgUp/PgDn 키로) ---------- */
 
   function renderSpeed(state) {
     speedValueEl.textContent = state.speed;
     speedBarFill.style.width = `${((state.speed - Car.SPEED_MIN) / (Car.SPEED_MAX - Car.SPEED_MIN)) * 100}%`;
-    directionValueEl.textContent = state.directionLabel;
 
     speedSourceEl.textContent = state.reported ? '차에서 받은 값' : '예상값';
     speedSourceEl.classList.toggle('reported', state.reported);
     speedSourceEl.classList.toggle('estimated', !state.reported);
-
-    // 슬라이더를 끌고 있는 동안에는 손가락 위치를 빼앗지 않도록 건드리지 않음
-    if (!sliderDragging) speedSlider.value = String(state.speed);
-  }
-
-  // V<속도> 명령으로 아두이노 속도를 직접 지정. 슬라이더를 끄는 동안 BLE가
-  // 밀리지 않도록 최소 간격을 두고 보내되, 마지막 값은 반드시 한 번 보냅니다.
-  function sendSpeed(value, immediate = false) {
-    clearTimeout(pendingSpeedTimer);
-    if (value === lastSpeedSent) return; // 같은 값을 연달아 보내지 않음
-
-    const run = () => {
-      lastSpeedSentAt = Date.now();
-      lastSpeedSent = value;
-      sendCommand(`V${value}`);
-    };
-
-    const elapsed = Date.now() - lastSpeedSentAt;
-    if (immediate || elapsed >= SPEED_SEND_INTERVAL) {
-      run();
-    } else {
-      pendingSpeedTimer = setTimeout(run, SPEED_SEND_INTERVAL - elapsed);
-    }
   }
 
   function initSpeedPanel() {
-    speedSlider.addEventListener('pointerdown', () => { sliderDragging = true; });
-    speedSlider.addEventListener('pointerup', () => { sliderDragging = false; });
-    speedSlider.addEventListener('pointercancel', () => { sliderDragging = false; });
-
-    speedSlider.addEventListener('input', () => {
-      const value = Car.clampSpeed(Number(speedSlider.value));
-      speedValueEl.textContent = value;
-      speedBarFill.style.width = `${((value - Car.SPEED_MIN) / (Car.SPEED_MAX - Car.SPEED_MIN)) * 100}%`;
-      if (isConnected()) sendSpeed(value);
-    });
-
-    speedSlider.addEventListener('change', () => {
-      sliderDragging = false;
-      const value = Car.clampSpeed(Number(speedSlider.value));
-      if (isConnected()) sendSpeed(value, true);
-    });
-
     Car.onChange(renderSpeed);
   }
 
@@ -348,7 +298,14 @@ function initGamepad() {
     if (!key || !keyboardEnabled(e)) return;
 
     e.preventDefault();
-    if (e.repeat) return;              // 길게 눌렀을 때의 자동 반복은 무시
+
+    // 속도 키(PgUp/PgDn)는 길게 누르면 단계적으로 계속 오르내리는 편이 편하므로
+    // 자동 반복을 그대로 살리고, 방향 키는 반복 전송이 의미 없으므로 무시
+    const isSpeedKey = key === 'action1' || key === 'action2';
+    if (e.repeat) {
+      if (isSpeedKey) handlePressStart(key);
+      return;
+    }
     if (heldKeyboardKeys.has(e.code)) return;
     heldKeyboardKeys.add(e.code);
 

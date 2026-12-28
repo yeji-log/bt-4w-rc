@@ -60,23 +60,16 @@
             </button>
           </div>
 
-          <!-- 현재 속도 표시 + 속도 직접 조절 -->
+          <!-- 현재 속도 표시 (조절은 A/B 버튼과 PgUp/PgDn 키로) -->
           <div class="speed-panel">
-            <div class="speed-head">
-              <span class="speed-title">현재 속도</span>
-              <span class="speed-readout">
-                <span id="speed-value">--</span><span class="speed-max">/ 255</span>
-              </span>
-            </div>
+            <span class="speed-title">현재 속도</span>
+            <span class="speed-readout">
+              <span id="speed-value">--</span><span class="speed-max">/ 255</span>
+            </span>
             <div class="speed-bar" role="presentation">
               <div id="speed-bar-fill"></div>
             </div>
-            <input id="speed-slider" type="range" min="100" max="255" step="5" value="200"
-                   aria-label="속도 조절" />
-            <div class="speed-foot">
-              <span>동작 <span id="direction-value">정지</span></span>
-              <span id="speed-source" class="estimated">예상값</span>
-            </div>
+            <span id="speed-source" class="estimated">예상값</span>
           </div>
 
           <div class="action-pad">
@@ -93,7 +86,8 @@
 
         <p class="gamepad-hint">
           ⚙️ 에서 조작 방식과 버튼 값을 바꿀 수 있어요.
-          키보드를 연결했다면 방향키/WASD로 주행, 스페이스로 정지, +/- 로 속도를 조절합니다.
+          키보드를 연결했다면 방향키·WASD로 주행, 스페이스로 정지,
+          PgUp/PgDn 으로 속도를 올리고 내립니다.
         </p>
       </section>
 

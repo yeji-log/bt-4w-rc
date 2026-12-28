@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>블루투스 RC카 사용 방법</title>
+  <style>
+    /* ==========================================================
+       A4 가로(297 × 210mm) 한 장 인쇄용 안내문
+       화면에서도 그대로 보이고, 인쇄하면 A4 가로 한 장에 딱 맞습니다.
+       ========================================================== */
+
+    @page {
+      size: A4 landscape;
+      margin: 9mm;
+    }
+
+    :root {
+      --ink: #111418;
+      --ink-dim: #4b5563;
+      --line: #c8d0da;
+      --accent: #0b6fd0;
+      --accent-bg: #e8f2fd;
+      --warn: #b4530a;
+      --warn-bg: #fdf1e3;
+      --danger: #c0392b;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { color-scheme: only light; }
+
+    body {
+      margin: 0;
+      padding: 18px;
+      background: #e9edf2;
+      color: var(--ink);
+      font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo",
+                   "Noto Sans KR", -apple-system, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* 화면에서 A4 가로 비율로 미리보기 */
+    .sheet {
+      width: 279mm;          /* 297mm - 좌우 여백 9mm × 2 */
+      min-height: 192mm;     /* 210mm - 상하 여백 9mm × 2 */
+      margin: 0 auto;
+      background: #fff;
+      padding: 10mm 11mm;
+      box-shadow: 0 6px 24px rgba(17, 20, 24, 0.14);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ---------- 머리말 ---------- */
+    .head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 3px solid var(--ink);
+      padding-bottom: 7px;
+      margin-bottom: 9px;
+    }
+    .head h1 {
+      margin: 0;
+      font-size: 25px;
+      letter-spacing: -0.02em;
+    }
+    .head .sub {
+      font-size: 12.5px;
+      color: var(--ink-dim);
+      text-align: right;
+      line-height: 1.45;
+    }
+    .head .sub b { color: var(--accent); }
+
+    /* ---------- 먼저 확인! 띠 ---------- */
+    .alert-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 2px solid var(--warn);
+      background: var(--warn-bg);
+      border-radius: 8px;
+      padding: 9px 13px;
+      margin-bottom: 10px;
+    }
+    .alert-strip .tag {
+      flex-shrink: 0;
+      background: var(--warn);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .alert-strip p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.5;
+      font-weight: 700;
+    }
+    .alert-strip p span {
+      font-weight: 400;
+      color: var(--ink-dim);
+    }
+
+    /* ---------- 3단 본문 ---------- */
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 11px;
+      flex: 1;
+    }
+
+    .step {
+      border: 1.5px solid var(--line);
+      border-radius: 9px;
+      padding: 11px 13px 12px;
+      display: flex;
+      flex-direction: column;
+    }
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1.5px dashed var(--line);
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-head h2 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .step ol, .step ul {
+      margin: 0;
+      padding-left: 17px;
+      font-size: 13px;
+      line-height: 1.62;
+    }
+    .step li { margin-bottom: 5px; }
+    .step li:last-child { margin-bottom: 0; }
+    .step li b { color: var(--accent); }
+
+    .chip {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--accent-bg);
+      border: 1px solid #bcdcfa;
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.02em;
+    }
+    .chip-dark {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    .note {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      line-height: 1.5;
+    }
+    .note strong { color: var(--danger); }
+
+    /* ---------- 버튼 설명 표 ---------- */
+    .keys {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+    .keys th, .keys td {
+      border: 1px solid var(--line);
+      padding: 4px 7px;
+      text-align: left;
+    }
+    .keys th {
+      background: #f2f5f9;
+      font-size: 11.5px;
+      color: var(--ink-dim);
+      font-weight: 700;
+    }
+    .keys td:first-child {
+      text-align: center;
+      font-weight: 800;
+      width: 42px;
+      font-size: 14px;
+    }
+    .keys td:last-child {
+      color: var(--ink-dim);
+      font-size: 11.5px;
+    }
+
+    /* ---------- 꼬리말: 문제 해결 ---------- */
+    .foot {
+      margin-top: 10px;
+      border-top: 2px solid var(--ink);
+      padding-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 11px;
+    }
+    .foot h3 {
+      margin: 0 0 4px;
+      font-size: 12.5px;
+      color: var(--danger);
+    }
+    .foot p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--ink-dim);
+    }
+
+    /* ---------- 인쇄 버튼 (인쇄물에는 안 나옴) ---------- */
+    .print-bar {
+      width: 279mm;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .print-bar button {
+      padding: 9px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .sheet {
+        width: auto;
+        min-height: auto;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .print-bar { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <button type="button" onclick="window.print()">🖨 A4 가로로 인쇄하기</button>
+  </div>
+
+  <div class="sheet">
+    <header class="head">
+      <h1>블루투스 RC카 — 사용 방법</h1>
+      <p class="sub">
+        태블릿을 <b>가로</b>로 놓고 <b>Chrome</b>으로 접속<br />
+        yeji-log.github.io/bt-4w-rc
+      </p>
+    </header>
+
+    <div class="alert-strip">
+      <span class="tag">먼저 확인!</span>
+      <p>
+        보관할 때 <u>건전지 1개를 빼 두었습니다.</u> 빠진 자리에 건전지를 끼운 뒤에 사용하세요.
+        <span>— 건전지가 비어 있으면 전원을 켜도 차가 움직이지 않습니다. (+, − 방향 확인)</span>
+      </p>
+    </div>
+
+    <div class="columns">
+      <!-- 1 -->
+      <section class="step">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <h2>차 준비하기</h2>
+        </div>
+        <ol>
+          <li>건전지함을 열고 <b>빠져 있는 건전지 1개를 끼웁니다.</b> (+/− 방향 맞추기)</li>
+          <li>건전지함 뚜껑을 닫습니다.</li>
+          <li>차의 <b>전원 스위치를 켭니다.</b></li>
+          <li>블루투스 모듈의 작은 <b>LED가 깜빡이면</b> 연결을 기다리는 중입니다.</li>
+          <li>바퀴가 바닥에 닿지 않게 책 위에 올려두고 처음 시험해 보면 안전합니다.</li>
+        </ol>
+        <p class="note">
+          LED가 전혀 켜지지 않으면 건전지가 제대로 끼워졌는지, 전원 스위치가 켜져 있는지 다시 봅니다.
+        </p>
+      </section>
+
+      <!-- 2 -->
+      <section class="step">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <h2>블루투스 연결하기</h2>
+        </div>
+        <ol>
+          <li>태블릿을 <b>가로로</b> 놓습니다.</li>
+          <li><b>Chrome</b>으로 위 주소에 접속합니다.
+            <br /><span style="font-size:11.5px;color:#4b5563">삼성 인터넷은 블루투스를 지원하지 않습니다.</span>
+          </li>
+          <li>오른쪽 위 <span class="chip">연결하기</span> 를 누릅니다.</li>
+          <li>기기 목록에서 <span class="chip chip-dark">BT7</span> 을 고르고 <b>페어링</b>을 누릅니다.</li>
+          <li>왼쪽 위 표시가 <b>초록색 ‘연결됨’</b>으로 바뀌면 준비 끝입니다.</li>
+        </ol>
+        <p class="note">
+          목록에 BT7이 없으면 차 전원을 확인하고, 연결 바의 <b>⟳</b> 버튼으로 다시 검색하세요.
+          위치 권한을 물어보면 허용해야 기기를 찾을 수 있습니다.
+        </p>
+      </section>
+
+      <!-- 3 -->
+      <section class="step">
+        <div class="step-head">
+          <span class="step-num">3</span>
+          <h2>조종하기</h2>
+        </div>
+        <table class="keys">
+          <tr>
+            <th>버튼</th><th>동작</th><th>키보드</th>
+          </tr>
+          <tr><td>▲</td><td>앞으로</td><td>↑ 또는 W</td></tr>
+          <tr><td>▼</td><td>뒤로</td><td>↓ 또는 S</td></tr>
+          <tr><td>◀</td><td>왼쪽으로 돌기</td><td>← 또는 A</td></tr>
+          <tr><td>▶</td><td>오른쪽으로 돌기</td><td>→ 또는 D</td></tr>
+          <tr><td style="color:#c0392b">■</td><td><b>정지</b></td><td>스페이스</td></tr>
+          <tr><td>A</td><td>속도 올리기</td><td>PgUp</td></tr>
+          <tr><td>B</td><td>속도 내리기</td><td>PgDn</td></tr>
+        </table>
+        <p class="note">
+          한 번 누르면 <strong>다른 방향이나 ■ 를 누를 때까지 계속</strong> 움직입니다.
+          손을 뗄 때 멈추게 하려면 ⚙️ → 조작 방식에서 <b>‘누르는 동안만’</b>을 고르세요.
+        </p>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <div>
+        <h3>· 속도는 가운데 숫자로 확인</h3>
+        <p>
+          화면 가운데에 지금 속도가 100~255 사이 숫자로 표시됩니다.
+          숫자 아래에 ‘차에서 받은 값’이면 실제 차의 속도, ‘예상값’이면 보낸 명령으로 계산한 값입니다.
+        </p>
+      </div>
+      <div>
+        <h3>· 움직이지 않을 때</h3>
+        <p>
+          ① 건전지가 다 끼워져 있는지 ② 전원이 켜져 있는지 ③ ‘연결됨’ 상태인지 ④ 속도가 너무 낮지 않은지(A로 올리기)
+          순서대로 확인합니다.
+        </p>
+      </div>
+      <div>
+        <h3>· 다 쓴 뒤에는</h3>
+        <p>
+          ■ 로 멈추고 → <b>연결 해제</b> → 차 <b>전원 끄기</b> → 건전지 1개를 다시 빼서 보관합니다.
+          전원을 켠 채로 두면 건전지가 금방 닳습니다.
+        </p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
