@@ -16,7 +16,7 @@
 
     @page {
       size: A4 landscape;
-      margin: 9mm;
+      margin: 8mm;
     }
 
     :root {
@@ -48,8 +48,8 @@
 
     /* 화면에서 A4 가로 비율로 미리보기 */
     .sheet {
-      width: 279mm;          /* 297mm - 좌우 여백 9mm × 2 */
-      min-height: 192mm;     /* 210mm - 상하 여백 9mm × 2 */
+      width: 281mm;          /* 297mm - 좌우 여백 8mm × 2 */
+      min-height: 194mm;     /* 210mm - 상하 여백 8mm × 2 */
       margin: 0 auto;
       background: #fff;
       padding: 9mm 11mm;
@@ -60,6 +60,10 @@
 
     /* ---------- 머리말 ---------- */
     .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
       border-bottom: 3px solid var(--ink);
       padding-bottom: 8px;
       margin-bottom: 11px;
@@ -70,12 +74,36 @@
       letter-spacing: -0.02em;
     }
 
+    /* 머리말 오른쪽 QR — 찍으면 조종 화면이 바로 열립니다 */
+    .head-qr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .head-qr img {
+      width: 21mm;
+      height: 21mm;
+      display: block;
+    }
+    .head-qr .qr-label {
+      text-align: right;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-dim);
+    }
+    .head-qr .qr-label b {
+      display: block;
+      font-size: 14.5px;
+      color: var(--ink);
+    }
+
     /* ---------- 시작 전 / 사용 후 경고 띠 ---------- */
     .alert-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .alert-strip {
@@ -131,7 +159,7 @@
     .step {
       border: 2px solid var(--line);
       border-radius: 10px;
-      padding: 13px 15px 14px;
+      padding: 11px 14px 12px;
       display: flex;
       flex-direction: column;
     }
@@ -139,8 +167,8 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      margin-bottom: 11px;
-      padding-bottom: 9px;
+      margin-bottom: 9px;
+      padding-bottom: 8px;
       border-bottom: 2px dashed var(--line);
     }
     .step-num {
@@ -166,9 +194,9 @@
       margin: 0;
       padding-left: 21px;
       font-size: 15.5px;
-      line-height: 1.68;
+      line-height: 1.5;
     }
-    .step li { margin-bottom: 7px; }
+    .step li { margin-bottom: 5px; }
     .step li:last-child { margin-bottom: 0; }
     .step li b { color: var(--accent); }
 
@@ -177,7 +205,7 @@
       display: block;
       font-size: 13.5px;
       color: var(--ink-dim);
-      line-height: 1.5;
+      line-height: 1.42;
       margin-top: 2px;
     }
 
@@ -216,7 +244,7 @@
 
     /* 꼭 알아둘 점 — 가장 눈에 띄어야 하는 한 문단 */
     .highlight {
-      margin: 11px 0 0;
+      margin: 9px 0 0;
       border: 2.5px solid var(--accent);
       background: var(--accent-bg);
       border-radius: 9px;
@@ -230,7 +258,7 @@
 
     .note {
       margin-top: auto;
-      padding-top: 10px;
+      padding-top: 8px;
       font-size: 13.5px;
       color: var(--ink-dim);
       line-height: 1.55;
@@ -267,7 +295,7 @@
 
     /* ---------- 인쇄 버튼 (인쇄물에는 안 나옴) ---------- */
     .print-bar {
-      width: 279mm;
+      width: 281mm;
       margin: 0 auto 12px;
       display: flex;
       justify-content: flex-end;
@@ -305,6 +333,13 @@
   <div class="sheet">
     <header class="head">
       <h1>블루투스 RC카 — 사용 방법</h1>
+      <div class="head-qr">
+        <span class="qr-label">
+          <b>조종 화면 바로가기</b>
+          카메라로 찍으세요
+        </span>
+        <img src="qr-app.png" alt="조종 화면 주소 QR 코드" />
+      </div>
     </header>
 
     <div class="alert-row">
@@ -358,7 +393,7 @@
           <li>태블릿을 <b>가로로</b> 놓습니다.</li>
           <li>
             홈 화면의 <b>🚗 RC카 아이콘</b>을 누릅니다.
-            <span class="sub">아이콘이 없으면 <b>브라우저 앱(Chrome)</b>을 열고 주소창에 아래 주소를 입력하세요.</span>
+            <span class="sub">아이콘이 없으면 <b>위쪽 QR을 찍거나</b>, <b>브라우저 앱(Chrome)</b> 주소창에 아래 주소를 입력하세요.</span>
             <span class="url-box">yeji-log.github.io/bt-4w-rc</span>
             <span class="sub">삼성 인터넷에서는 블루투스가 안 됩니다. 꼭 Chrome으로 여세요.</span>
           </li>

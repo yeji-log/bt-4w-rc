@@ -8,7 +8,7 @@
   블루투스 통신은 인터넷과 무관하므로, 오프라인에서도 조종은 똑같이 됩니다.
 */
 
-const CACHE = 'rccar-shell-v1';
+const CACHE = 'rccar-shell-v2';
 
 // 설치할 때 미리 받아두는 파일들 (처음부터 오프라인이어도 열리도록)
 const ASSETS = [
@@ -23,6 +23,7 @@ const ASSETS = [
   './gamepad.js',
   './app.js',
   './manifest.json',
+  './qr-app.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
